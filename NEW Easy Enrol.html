@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enrol Easy: Prototype</title>
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--tx:#1d1d1f;--mu:#6b6b70;--ac:#8f001a;--ok:#1a7f4b;--wn:#b45309;--bd:#dcd7ce}
+@media (prefers-color-scheme:dark){:root{--bg:#17171a;--card:#232328;--tx:#f2f2f2;--mu:#a0a0a8;--ac:#ff6b81;--ok:#4cc38a;--wn:#f0a04b;--bd:#37373d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,sans-serif}
+.w{max-width:440px;margin:0 auto;padding:16px}
+.dots{display:flex;gap:6px;margin-bottom:14px}.dots i{flex:1;height:5px;border-radius:9px;background:var(--bd)}.dots i.on{background:var(--ac)}
+h1{font-size:20px;margin:4px 0}.s{color:var(--mu);margin:0 0 14px;font-size:14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.c h2{font-size:15px;margin:0 0 8px}
+.o{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;font-size:14px}
+.o.p{border-color:var(--ac)}.o b{min-width:64px;font-size:12px;color:var(--ac)}.o span{flex:1}
+.o button{border:1px solid var(--bd);background:none;color:var(--tx);border-radius:6px;width:34px;height:34px;font-size:16px}
+.o button:disabled{opacity:.3}
+.go{width:100%;padding:14px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:16px;font-weight:600}
+.go:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
+.st.ok{color:var(--ok);border-color:var(--ok)}
+.log{font-size:13px;color:var(--wn);min-height:20px;margin-top:6px}
+.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+.rc{border:1px dashed var(--ok);border-radius:10px;padding:10px;font-size:13px;color:var(--mu);margin-bottom:10px}
+input[type=range]{width:100%}.big{font-size:28px;font-weight:700;color:var(--ac)}
+.sw{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12px}
+.cal{display:grid;grid-template-columns:26px repeat(5,1fr);font-size:11px}
+.chd{text-align:center;color:var(--mu);padding:2px 0;font-weight:600}
+.tc{position:relative;height:360px}.tc span{position:absolute;right:3px;transform:translateY(-6px);color:var(--mu);font-size:10px}
+.dc{position:relative;height:360px;border-left:1px solid var(--bd);background:repeating-linear-gradient(to bottom,transparent 0,transparent 35px,var(--bd) 35px,var(--bd) 36px)}
+.blk{position:absolute;left:2px;right:2px;background:var(--ok);color:#fff;border-radius:5px;padding:2px 3px;font-size:10px;line-height:1.2;overflow:hidden}
+.blk b{display:block}.blk.bk{background:var(--wn)}.blk.new{animation:pop .45s}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@media (prefers-color-scheme:dark){.blk{color:#111}}
+.warnb{border:1px solid var(--ac);color:var(--ac);border-radius:10px;padding:10px;font-size:13px;margin-bottom:10px}
+.hid{display:none}
+</style></head><body><div class="w">
+<div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+
+<section id="s0">
+<h1>Enrol Easy</h1>
+<p class="s">A prototype for fairer, calmer course enrolment. Before you start:</p>
+<div class="c"><h2>How stressed do you feel about enrolling right now?</h2>
+<div class="row"><span class="s" style="margin:0">1 = calm, 10 = very stressed</span><span class="big" id="bv">5</span></div>
+<input type="range" min="1" max="10" value="5" id="bf"></div>
+<button class="go" id="start">Start</button>
+</section>
+
+<section id="s1" class="hid">
+<h1>1. Build your schedule cart</h1>
+<p class="s">Rank each course's sections. We try them in order for you. Use the arrows to reorder. 80-minute classes meet twice a week; 3-hour blocks meet once.</p>
+<div id="cart"></div>
+<div id="warn"></div><button class="go" id="save">Save cart</button>
+</section>
+
+<section id="s2" class="hid">
+<h1>2. Enrolment is open</h1>
+<p class="s">Your request is timestamped the moment you press the button, so a slow site can't cost you your place.</p>
+<label class="sw"><input type="checkbox" id="slow"> Simulate a slow, busy site</label>
+<div class="c"><div class="row"><span>Request locked at</span><b id="ts">--:--:--</b></div>
+<div class="bar"><i id="pb"></i></div><div id="live"></div><div class="log" id="log"></div></div>
+<button class="go" id="enrol">Enrol now</button>
+<div id="calLive"></div>
+</section>
+
+<section id="s3" class="hid">
+<h1>3. You're enrolled</h1>
+<p class="s">Live confirmation with proof you can screenshot.</p>
+<div class="rc" id="rc"></div><div id="calFinal"></div><div id="sched"></div>
+<div class="c"><h2>Now how stressed do you feel?</h2>
+<div class="row"><span class="s" style="margin:0">1 = calm, 10 = very stressed</span><span class="big" id="av">5</span></div>
+<input type="range" min="1" max="10" value="5" id="af"></div>
+<div class="c" id="res" style="display:none"></div>
+<button class="go" id="fin">See my result</button>
+<button class="go" id="reset" style="margin-top:8px;background:none;color:var(--ac);border:1px solid var(--ac)">Restart</button>
+</section>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function TM(m){return Math.floor(m/60)+":"+("0"+m%60).slice(-2)}
+function L(o){return o.dy.join("/")+" "+TM(o.s)+"\u2013"+TM(o.s+o.l)}
+var mk=function(){var M=function(h,m){return h*60+m};return[
+{n:"ADM 1300",o:[{dy:["Mon","Wed"],s:M(8,30),l:80,f:1},{dy:["Tue","Thu"],s:M(10,0),l:80},{dy:["Mon","Wed"],s:M(16,0),l:80}]},
+{n:"ADM 1301",o:[{dy:["Mon","Wed"],s:M(10,0),l:80},{dy:["Tue","Thu"],s:M(11,30),l:80},{dy:["Mon","Wed"],s:M(14,30),l:80}]},
+{n:"ADM 1302",o:[{dy:["Fri"],s:M(8,30),l:170},{dy:["Tue"],s:M(14,30),l:170},{dy:["Wed"],s:M(11,30),l:170}]},
+{n:"ADM 1303",o:[{dy:["Thu"],s:M(14,30),l:170,f:1},{dy:["Mon","Wed"],s:M(13,0),l:80},{dy:["Tue","Thu"],s:M(8,30),l:80}]},
+{n:"ADM 1304",o:[{dy:["Tue","Thu"],s:M(13,0),l:80},{dy:["Mon","Wed"],s:M(8,30),l:80},{dy:["Fri"],s:M(11,30),l:170}]}]};
+var C=mk(),R=[],P=[],T="",LAST=-1;
+function show(n){for(var k=0;k<4;k++){$("s"+k).classList.toggle("hid",k!=n);$("dots").children[k].classList.toggle("on",k<=n)}window.scrollTo(0,0)}
+function ov(a,b){return a.dy.some(function(d){return b.dy.indexOf(d)>-1})&&a.s<b.s+b.l&&b.s<a.s+a.l}
+function warn(){var m=[];for(var i=0;i<C.length;i++)for(var j=i+1;j<C.length;j++){var a=C[i].o[0],b=C[j].o[0];if(ov(a,b))m.push(C[i].n+" ("+L(a)+") clashes with "+C[j].n+" ("+L(b)+")")}
+$("warn").innerHTML=m.length?'<div class="warnb"><b>Schedule clash</b><br>'+m.join('<br>')+'<br>Move a different section to Primary to fix it.</div>':'';
+$("save").textContent=m.length?"Save cart anyway":"Save cart"}
+function cart(){warn();
+$("cart").innerHTML=C.map(function(c,ci){return '<div class="c"><h2>'+c.n+'</h2>'+c.o.map(function(o,oi){
+return '<div class="o'+(oi?'':' p')+'"><b>'+(oi?'Backup '+oi:'Primary')+'</b><span>'+L(o)+'<br><small style="color:var(--mu)">'+(o.l>100?'3-hour block, once a week':'80 min, twice a week')+'</small></span><button data-c="'+ci+'" data-o="'+oi+'" data-m="-1"'+(oi?'':' disabled')+'>&uarr;</button><button data-c="'+ci+'" data-o="'+oi+'" data-m="1"'+(oi<2?'':' disabled')+'>&darr;</button></div>'}).join('')+'</div>'}).join('');
+var b=$("cart").getElementsByTagName("button");
+for(var x=0;x<b.length;x++)b[x].onclick=function(){var a=C[+this.dataset.c].o,i=+this.dataset.o,j=i+ +this.dataset.m,t=a[i];a[i]=a[j];a[j]=t;cart()}}
+$("bf").oninput=function(){$("bv").textContent=this.value};
+$("af").oninput=function(){$("av").textContent=this.value};
+$("start").onclick=function(){show(1)};
+$("save").onclick=function(){show(2)};
+function now(){return new Date().toLocaleTimeString([], {hour12:false})}
+$("enrol").onclick=function(){
+var btn=this,slow=$("slow").checked,gap=slow?1800:700;btn.disabled=true;T=now();$("ts").textContent=T;R=[];P=[];LAST=-1;cal("calLive");
+$("live").innerHTML=C.map(function(c,i){return '<div class="row" style="margin:8px 0"><span>'+c.n+'</span><span class="st" id="st'+i+'">Waiting</span></div>'}).join('');
+if(slow)$("log").textContent="Site is busy, but your request time is already locked in.";
+var i=0;
+function next(){
+if(i>=C.length){$("pb").style.width="100%";$("log").textContent=P.filter(Boolean).length==C.length?"All courses confirmed.":"Finished, but some courses could not be placed.";setTimeout(function(){fill();show(3)},900);return}
+var c=C[i],k=0,e=$("st"+i);e.textContent="Submitting...";
+function tr(){
+if(k>=c.o.length){R[i]="Not enrolled: all sections full or clashing";e.textContent="No seat";$("log").textContent=c.n+": every section was full or clashed with another course.";$("pb").style.width=Math.round((i+1)/C.length*100)+"%";i++;setTimeout(next,gap);return}
+var o=c.o[k],x=P.filter(function(p){return p&&ov(p.o,o)})[0];
+if(o.f||x){$("log").textContent=c.n+": "+L(o)+(o.f?" just filled":" clashes with "+x.n)+". Trying your backup automatically...";k++;setTimeout(tr,gap)}
+else{R[i]=L(o)+(k?" (backup "+k+")":"");P[i]={n:c.n,o:o,k:k};LAST=i;cal("calLive");e.textContent="Confirmed";e.className="st ok";$("pb").style.width=Math.round((i+1)/C.length*100)+"%";i++;setTimeout(next,gap)}}
+setTimeout(tr,gap)}
+next()};
+function cal(id){
+var D=["Mon","Tue","Wed","Thu","Fri"],H=36,s='<h2 style="margin:14px 0 6px">Your week'+(id=="calLive"?', filling in live':'')+'</h2><div class="cal"><div></div>'+D.map(function(d){return '<div class="chd">'+d+'</div>'}).join('')+'<div class="tc">';
+for(var h=8;h<18;h++)s+='<span style="top:'+(h-8)*H+'px">'+h+'</span>';
+s+='</div>'+D.map(function(d){var b='';P.forEach(function(p,ix){if(!p||p.o.dy.indexOf(d)<0)return;b+='<div class="blk'+(p.k?' bk':'')+(ix==LAST?' new':'')+'" style="top:'+((p.o.s-480)/60*H+1)+'px;height:'+(p.o.l/60*H-2)+'px"><b>'+p.n+'</b>'+TM(p.o.s)+'\u2013'+TM(p.o.s+p.o.l)+(p.k?'<br>(backup)':'')+'</div>'});return '<div class="dc">'+b+'</div>'}).join('')+'</div><div class="s" style="margin:6px 0 10px;font-size:12px">Orange = backup section used. 80-minute classes meet twice a week; 3-hour blocks meet once.</div>';
+$(id).innerHTML=s}
+function fill(){LAST=-1;cal("calFinal");
+$("rc").innerHTML="Receipt #UO-"+Math.floor(100000+Math.random()*899999)+" &middot; confirmed "+now()+"<br>Request locked at "+T;
+$("sched").innerHTML=C.map(function(c,i){return '<div class="c row"><div><b>'+c.n+'</b><div class="s" style="margin:0">'+R[i]+'</div></div><span class="st'+(R[i].indexOf("Not")==0?'">Not enrolled':' ok">Enrolled')+'</span></div>'}).join('')}
+$("fin").onclick=function(){var b=+$("bf").value,a=+$("af").value,d=b-a;
+$("res").style.display="block";
+$("res").innerHTML='<h2>Your result</h2><div class="row"><span>Stress before</span><b>'+b+'/10</b></div><div class="row"><span>Stress after</span><b>'+a+'/10</b></div><div class="big">'+(d>0?'Down '+d+' point'+(d>1?'s':''):d<0?'Up '+(-d):'No change')+'</div>'};
+$("reset").onclick=function(){C=mk();R=[];P=[];LAST=-1;$("enrol").disabled=false;$("pb").style.width=0;$("live").innerHTML="";$("log").textContent="";$("slow").checked=false;$("res").style.display="none";$("bf").value=5;$("af").value=5;$("bv").textContent=5;$("av").textContent=5;cart();cal("calLive");show(0)};
+cart();cal("calLive");show(0);
+</script></body></html>
